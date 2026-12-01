@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XR Frame-Budget &amp; Combat Telemetry Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --pass-bg: #064e3b;
+      --pass-fg: #6ee7b7;
+      --fail-bg: #7f1d1d;
+      --fail-fg: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 22px; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 16px; color: var(--accent); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .badge.fail { background: var(--fail-bg); color: var(--fail-fg); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .row-actions { display: flex; gap: 10px; align-items: center; }
+    .ingest-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .ingest-form input {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 6px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>XR Frame-Budget &amp; Combat Telemetry Tracker</h1>
+        <div class="subtitle">Cross-platform VR frame-time compliance &amp; physics combat profiler</div>
+      </div>
+      <div class="row-actions">
+        <label for="sessionSelect" style="font-size:13px;color:var(--muted);">Active Session:</label>
+        <select id="sessionSelect"></select>
+      </div>
+    </header>
+
+    <!-- Feature 1: Frame-Budget Compliance & Spike Detection -->
+    <section class="card" id="feature-performance">
+      <h2>1. Frame-Budget Compliance &amp; Spike Detection</h2>
+      <div class="kpi-grid" id="perf-kpis"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Frame #</th>
+            <th>Total Frame Time</th>
+            <th>Physics Step</th>
+            <th>Over Budget</th>
+            <th>Active AI</th>
+          </tr>
+        </thead>
+        <tbody id="spike-rows"></tbody>
+      </table>
+    </section>
+
+    <!-- Feature 2: Combat & Physics Event Analytics -->
+    <section class="card" id="feature-combat">
+      <h2>2. Weapon Combat &amp; Physics-Spike Correlation</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Weapon</th>
+            <th>Total Events</th>
+            <th>Hits</th>
+            <th>Parries</th>
+            <th>Total Damage</th>
+            <th>Spike-Linked Events</th>
+          </tr>
+        </thead>
+        <tbody id="combat-rows"></tbody>
+      </table>
+    </section>
+
+    <!-- Feature 3: Cross-Build Comparison & Session Ingestion -->
+    <section class="card" id="feature-builds">
+      <h2>3. Cross-Build Comparison &amp; Telemetry Ingestion</h2>
+      <div class="ingest-form">
+        <input id="inBuild" value="Quest3-v1.4.3-rc1" placeholder="Build Version" />
+        <input id="inPlatform" value="Meta Quest 3" placeholder="Platform" />
+        <input id="inFps" type="number" value="72" placeholder="Target FPS" />
+        <button class="primary" id="ingestBtn">Ingest Sample QA Run</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Build Version</th>
+            <th>Platform</th>
+            <th>Arena</th>
+            <th>Budget (ms)</th>
+            <th>Avg / p99 (ms)</th>
+            <th>Spikes</th>
+            <th>VRC Status</th>
+          </tr>
+        </thead>
+        <tbody id="build-rows"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    async function loadSessions(selectedId = null) {
+      const res = await fetch('/api/sessions');
+      const sessions = await res.json();
+      const select = document.getElementById('sessionSelect');
+      select.innerHTML = sessions.map(s =>
+        `<option value="${s.id}">${s.build_version} (${s.platform} @ ${s.target_fps} FPS - ${s.arena})</option>`
+      ).join('');
+      if (selectedId) select.value = selectedId;
+
+      const buildRows = document.getElementById('build-rows');
+      buildRows.innerHTML = sessions.map(s => `
+        <tr>
+          <td>#${s.id}</td>
+          <td><strong>${s.build_version}</strong></td>
+          <td>${s.platform} (${s.target_fps} Hz)</td>
+          <td>${s.arena}</td>
+          <td>${s.budget_ms} ms</td>
+          <td>${s.avg_frame_ms} / ${s.p99_frame_ms} ms</td>
+          <td>${s.spike_count}</td>
+          <td><span class="badge ${s.vrc_compliant ? 'pass' : 'fail'}">${s.vrc_compliant ? 'PASS' : 'FAIL'}</span></td>
+        </tr>
+      `).join('');
+
+      if (sessions.length > 0) {
+        const activeId = select.value || sessions[0].id;
+        await loadDetails(activeId);
+      }
+    }
+
+    async function loadDetails(sessionId) {
+      const [perfRes, combatRes] = await Promise.all([
+        fetch(`/api/sessions/${sessionId}/performance`),
+        fetch(`/api/sessions/${sessionId}/combat`)
+      ]);
+      const perf = await perfRes.json();
+      const combat = await combatRes.json();
+
+      document.getElementById('perf-kpis').innerHTML = `
+        <div class="kpi"><div class="label">Frame Budget</div><div class="value">${perf.budget_ms} ms</div></div>
+        <div class="kpi"><div class="label">Avg Frame Time</div><div class="value">${perf.avg_frame_ms} ms</div></div>
+        <div class="kpi"><div class="label">p99 Frame Time</div><div class="value">${perf.p99_frame_ms} ms</div></div>
+        <div class="kpi"><div class="label">Spikes (&gt; Budget)</div><div class="value">${perf.spike_count} (${perf.spike_rate_pct}%)</div></div>
+        <div class="kpi"><div class="label">VRC Status</div><div class="value"><span class="badge ${perf.vrc_compliant ? 'pass' : 'fail'}">${perf.vrc_compliant ? 'PASS' : 'FAIL'}</span></div></div>
+      `;
+
+      const spikeBody = document.getElementById('spike-rows');
+      spikeBody.innerHTML = perf.spikes.length
+        ? perf.spikes.slice(0, 6).map(sp => `
+            <tr>
+              <td>${sp.frame_index}</td>
+              <td>${sp.frame_time_ms} ms</td>
+              <td>${sp.physics_ms} ms</td>
+              <td style="color:#fca5a5;">+${sp.over_budget_ms} ms</td>
+              <td>${sp.active_ai}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" style="color:var(--muted);">No frame spikes exceeded the platform budget.</td></tr>';
+
+      const combatBody = document.getElementById('combat-rows');
+      combatBody.innerHTML = combat.weapons.map(w => `
+        <tr>
+          <td><strong>${w.weapon}</strong></td>
+          <td>${w.events}</td>
+          <td>${w.hits}</td>
+          <td>${w.parries}</td>
+          <td>${w.total_damage}</td>
+          <td>${w.spike_events}</td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('sessionSelect').addEventListener('change', e => loadDetails(e.target.value));
+
+    document.getElementById('ingestBtn').addEventListener('click', async () => {
+      const payload = {
+        build_version: document.getElementById('inBuild').value || 'Quest3-v1.4.3',
+        platform: document.getElementById('inPlatform').value || 'Meta Quest 3',
+        target_fps: parseInt(document.getElementById('inFps').value || '72', 10),
+        arena: 'Viking Longhouse',
+        frame_samples: Array.from({ length: 40 }, (_, i) => ({
+          frame_index: i + 1,
+          frame_time_ms: i === 22 ? 15.2 : 11.4,
+          physics_ms: i === 22 ? 6.8 : 3.2,
+          active_ai: 3
+        })),
+        combat_events: [
+          { frame_index: 22, weapon: 'Broad Sword', faction: 'Vikings', event_type: 'parry', damage: 0 },
+          { frame_index: 25, weapon: 'Broad Sword', faction: 'Vikings', event_type: 'hit', damage: 34.5 }
+        ]
+      };
+      const res = await fetch('/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const created = await res.json();
+      await loadSessions(created.id);
+    });
+
+    loadSessions();
+  </script>
+</body>
+</html>
